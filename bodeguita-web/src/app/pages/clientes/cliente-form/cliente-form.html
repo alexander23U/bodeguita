@@ -1,0 +1,48 @@
+<form class="form" [formGroup]="form" (ngSubmit)="guardar()">
+  <div class="form-fila">
+    <div class="campo">
+      <label for="doc">DNI o RUC *</label>
+      <input id="doc" formControlName="numeroDocumento" inputmode="numeric" maxlength="11" placeholder="45871236" />
+      <p class="ayuda">{{ esRuc ? 'RUC: podrá emitirse factura' : 'DNI: 8 dígitos · RUC: 11 dígitos' }}</p>
+      @if (invalido('numeroDocumento')) {
+        <p class="error">{{ form.controls.numeroDocumento.getError('servidor') || 'Ingrese 8 (DNI) u 11 (RUC) dígitos' }}</p>
+      }
+    </div>
+    <div class="campo">
+      <label for="tel">Celular</label>
+      <input id="tel" formControlName="telefono" inputmode="numeric" maxlength="9" placeholder="976123456" />
+      @if (invalido('telefono')) { <p class="error">9 dígitos y empieza con 9</p> }
+    </div>
+  </div>
+
+  <div class="form-fila">
+    <div class="campo">
+      <label for="nombres">{{ esRuc ? 'Razón social *' : 'Nombres *' }}</label>
+      <input id="nombres" formControlName="nombres" />
+      @if (invalido('nombres')) { <p class="error">Campo obligatorio</p> }
+    </div>
+    @if (!esRuc) {
+      <div class="campo">
+        <label for="apellidos">Apellidos</label>
+        <input id="apellidos" formControlName="apellidos" />
+      </div>
+    }
+  </div>
+
+  <div class="campo">
+    <label for="email">Correo</label>
+    <input id="email" type="email" formControlName="email" placeholder="cliente@gmail.com" />
+    @if (invalido('email')) { <p class="error">Correo no válido</p> }
+  </div>
+  <div class="campo">
+    <label for="dir">Dirección</label>
+    <input id="dir" formControlName="direccion" placeholder="Jr. Amalia Puga 320, Cajamarca" />
+  </div>
+
+  <div class="form-acciones">
+    <button type="button" class="btn btn--secundario" (click)="cancelado.emit()">Cancelar</button>
+    <button type="submit" class="btn btn--primario" [disabled]="guardando()">
+      {{ guardando() ? 'Guardando…' : 'Guardar cliente' }}
+    </button>
+  </div>
+</form>

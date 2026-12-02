@@ -1,0 +1,66 @@
+<div class="contenedor">
+  <h1 class="titulo">👤 Mi cuenta</h1>
+  <div class="rejilla-cuenta">
+    <section class="tarjeta">
+      <h2>Mis datos</h2>
+      @if (cliente(); as c) {
+        <p class="texto-suave">{{ c.tipoDocumento }} {{ c.numeroDocumento }} · {{ c.email }}</p>
+      }
+      <form class="form" [formGroup]="form" (ngSubmit)="guardar()">
+        <div class="form-fila">
+          <div class="campo">
+            <label for="nombres">Nombres *</label>
+            <input id="nombres" formControlName="nombres" />
+            @if (invalido('nombres')) { <p class="error">Campo obligatorio</p> }
+          </div>
+          <div class="campo">
+            <label for="apellidos">Apellidos</label>
+            <input id="apellidos" formControlName="apellidos" />
+          </div>
+        </div>
+        <div class="campo">
+          <label for="tel">Celular *</label>
+          <input id="tel" formControlName="telefono" inputmode="numeric" maxlength="9" />
+          @if (invalido('telefono')) { <p class="error">9 dígitos y empieza con 9</p> }
+        </div>
+        <div class="campo">
+          <label for="dir">Dirección de entrega habitual</label>
+          <input id="dir" formControlName="direccion" placeholder="Jr. Amalia Puga 320, Cajamarca" />
+        </div>
+        <div class="form-acciones">
+          <button type="submit" class="btn btn--primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar cambios' }}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Cambiar contraseña</h2>
+      <form class="form" [formGroup]="formClave" (ngSubmit)="cambiarClave()">
+        <div class="campo">
+          <label for="actual">Contraseña actual</label>
+          <input id="actual" type="password" formControlName="passwordActual" autocomplete="current-password" />
+          @if (formClave.controls.passwordActual.touched && formClave.controls.passwordActual.invalid) {
+            <p class="error">{{ formClave.controls.passwordActual.getError('servidor') || 'Ingresa tu contraseña actual' }}</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="nueva">Nueva contraseña</label>
+          <input id="nueva" type="password" formControlName="passwordNueva" autocomplete="new-password" />
+          @if (formClave.controls.passwordNueva.touched && formClave.controls.passwordNueva.invalid) {
+            <p class="error">Mínimo 6 caracteres</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="conf">Repite la nueva contraseña</label>
+          <input id="conf" type="password" formControlName="confirmacion" autocomplete="new-password" />
+          @if (formClave.controls.confirmacion.touched && formClave.hasError('noCoinciden')) {
+            <p class="error">Las contraseñas no coinciden</p>
+          }
+        </div>
+        <div class="form-acciones">
+          <button type="submit" class="btn btn--primario" [disabled]="cambiandoClave()">{{ cambiandoClave() ? 'Cambiando…' : 'Cambiar contraseña' }}</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>

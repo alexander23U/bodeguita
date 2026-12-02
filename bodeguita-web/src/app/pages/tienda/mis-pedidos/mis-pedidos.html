@@ -1,0 +1,70 @@
+<div class="contenedor">
+  <div class="cabecera">
+    <h1>📦 Mis pedidos</h1>
+    <button type="button" class="btn btn--secundario btn--chico" (click)="cargar()">↻ Actualizar</button>
+  </div>
+
+  @if (pedidos(); as lista) {
+    @for (p of lista; track p.id) {
+      <article class="tarjeta pedido">
+        <button type="button" class="pedido__cabecera" (click)="alternar(p.id)" [attr.aria-expanded]="abierto() === p.id">
+          <div>
+            <strong>{{ p.codigo }}</strong>
+            <span class="texto-suave">{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <span class="estado estado--{{ p.estado.toLowerCase() }}">{{ p.estado }}</span>
+          <strong>{{ p.total | soles }}</strong>
+          <span class="flecha">{{ abierto() === p.id ? '▲' : '▼' }}</span>
+        </button>
+
+        @if (abierto() === p.id) {
+          <div class="pedido__cuerpo">
+            @if (p.estado === 'CANCELADO') {
+              <p class="alerta alerta--error">Pedido cancelado{{ p.motivoCancelacion ? ': ' + p.motivoCancelacion : '' }}</p>
+            } @else {
+              <ol class="linea">
+                @for (paso of pasos; track paso.estado; let i = $index) {
+                  <li [class.hecho]="i <= indice(p.estado)" [class.actual]="i === indice(p.estado)">
+                    <span>{{ paso.icono }}</span>{{ paso.texto }}
+                  </li>
+                }
+              </ol>
+            }
+
+            <div class="datos">
+              <p><strong>Entrega:</strong> {{ p.tipoEntrega === 'DELIVERY' ? '🚚 Delivery a ' + p.direccionEntrega : '🏬 Recojo en tienda' }}
+                @if (p.referencia) { <span class="texto-suave">({{ p.referencia }})</span> }</p>
+              <p><strong>Pago:</strong> {{ p.metodoPago === 'YAPE' ? 'Yape · op. ' + p.numeroOperacion : 'Contra entrega (efectivo)' }}</p>
+              @if (p.comprobante) { <p><strong>Comprobante:</strong> {{ p.comprobante }}</p> }
+              @if (p.notas) { <p><strong>Notas:</strong> {{ p.notas }}</p> }
+            </div>
+
+            <table class="tabla-mini">
+              <tbody>
+                @for (d of p.detalles; track d.productoId) {
+                  <tr><td>{{ d.cantidad }} ×</td><td>{{ d.productoNombre }}</td><td class="num">{{ d.subtotal | soles }}</td></tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr><td colspan="2">Subtotal</td><td class="num">{{ p.subtotal | soles }}</td></tr>
+                <tr><td colspan="2">Envío</td><td class="num">{{ p.costoEnvio > 0 ? (p.costoEnvio | soles) : 'Gratis' }}</td></tr>
+                <tr class="total"><td colspan="2">Total</td><td class="num">{{ p.total | soles }}</td></tr>
+              </tfoot>
+            </table>
+
+            @if (p.estado === 'PENDIENTE') {
+              <button type="button" class="btn btn--peligro btn--chico" (click)="cancelar(p)">Cancelar pedido</button>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="vacio-pagina">
+        <span>🧺</span><h2>Aún no tienes pedidos</h2>
+        <a routerLink="/productos" class="btn btn--primario">Empezar a comprar</a>
+      </div>
+    }
+  } @else {
+    <p class="cargando">Cargando tus pedidos…</p>
+  }
+</div>

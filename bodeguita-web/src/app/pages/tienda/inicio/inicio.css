@@ -1,0 +1,43 @@
+.contenedor { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.hero { background: radial-gradient(circle at 85% 30%, #fed7aa 0, transparent 45%), linear-gradient(120deg, #fff7ed 0%, #ffedd5 100%); }
+.hero__contenido { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 30px; padding-top: 48px; padding-bottom: 48px; }
+.hero__etiqueta { display: inline-block; background: #fff; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: 14px; box-shadow: var(--sombra); }
+.hero h1 { font-size: clamp(32px, 4.6vw, 52px); line-height: 1.08; letter-spacing: -.03em; margin: 16px 0 12px; }
+.hero h1 span { color: var(--primario); }
+.hero p { font-size: 18px; color: #57534e; max-width: 520px; margin: 0; }
+.hero__botones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
+.hero__visual { position: relative; height: 300px; }
+.hero__tienda { position: absolute; inset: 0; display: grid; place-items: center; font-size: 160px; }
+.burbuja { position: absolute; width: 74px; height: 74px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  font-size: 36px; box-shadow: 0 10px 30px rgba(234, 88, 12, .2); animation: flotar 4s ease-in-out infinite; }
+.b1 { top: 8%; left: 12%; } .b2 { top: 4%; right: 14%; animation-delay: -1s; }
+.b3 { bottom: 10%; left: 6%; animation-delay: -2s; } .b4 { bottom: 4%; right: 8%; animation-delay: -3s; }
+@keyframes flotar { 50% { transform: translateY(-12px); } }
+
+.beneficios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -26px; position: relative; }
+.beneficios div { display: flex; gap: 12px; align-items: center; background: #fff; border: 1px solid var(--borde); border-radius: 16px;
+  padding: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.05); }
+.beneficios span { font-size: 30px; }
+.beneficios p { margin: 0; font-size: 13px; color: var(--texto-suave); }
+.beneficios strong { display: block; color: var(--texto); font-size: 15px; }
+
+.seccion { margin-top: 44px; }
+.seccion__cabecera { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.seccion__cabecera h2 { font-size: 24px; margin: 0; letter-spacing: -.02em; }
+.seccion__cabecera a { font-weight: 600; text-decoration: none; }
+.cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.cat { display: grid; justify-items: center; gap: 8px; padding: 18px 10px; border-radius: 16px; background: #fafaf9;
+  border: 1px solid var(--borde); text-decoration: none; color: var(--texto); font-weight: 600; transition: all .15s; }
+.cat span { font-size: 40px; }
+.cat:hover { background: var(--primario-suave); border-color: var(--primario); transform: translateY(-2px); }
+
+.promo { margin-top: 44px; background: linear-gradient(120deg, var(--primario), var(--primario-oscuro)); color: #fff; border-radius: 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 30px 34px; flex-wrap: wrap; }
+.promo h2 { margin: 0 0 6px; font-size: 24px; }
+.promo p { margin: 0; opacity: .9; }
+
+@media (max-width: 900px) {
+  .hero__contenido { grid-template-columns: 1fr; padding-top: 30px; padding-bottom: 40px; }
+  .hero__visual { display: none; }
+  .beneficios { grid-template-columns: 1fr 1fr; }
+}

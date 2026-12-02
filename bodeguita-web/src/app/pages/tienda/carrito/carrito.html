@@ -1,0 +1,64 @@
+<div class="contenedor">
+  <h1 class="titulo">🛒 Mi carrito</h1>
+
+  @if (carrito.items().length) {
+    <div class="carrito">
+      <section class="tarjeta lista">
+        @for (i of carrito.items(); track i.productoId) {
+          <div class="item">
+            <a [routerLink]="['/producto', i.productoId]">
+              <app-producto-imagen [url]="i.imagenUrl" [categoria]="i.categoria" [alt]="i.nombre" [tamanio]="76" />
+            </a>
+            <div class="item__info">
+              <a [routerLink]="['/producto', i.productoId]"><strong>{{ i.nombre }}</strong></a>
+              <span class="texto-suave">{{ i.categoria }}</span>
+              <span>
+                {{ i.precioFinal | soles }}
+                @if (i.precioFinal < i.precio) { <s class="texto-suave">{{ i.precio | soles }}</s> }
+              </span>
+            </div>
+            <div class="cantidad">
+              <button type="button" (click)="carrito.cambiarCantidad(i.productoId, i.cantidad - 1)">−</button>
+              <span>{{ i.cantidad }}</span>
+              <button type="button" (click)="carrito.cambiarCantidad(i.productoId, i.cantidad + 1)" [disabled]="i.cantidad >= i.stock">+</button>
+            </div>
+            <strong class="item__subtotal">{{ i.precioFinal * i.cantidad | soles }}</strong>
+            <button type="button" class="quitar" (click)="carrito.quitar(i.productoId)" aria-label="Quitar">✕</button>
+          </div>
+        }
+        <div class="lista__pie">
+          <a routerLink="/productos">← Seguir comprando</a>
+          <button type="button" class="btn btn--secundario btn--chico" (click)="carrito.vaciar()">Vaciar carrito</button>
+        </div>
+      </section>
+
+      <aside class="tarjeta resumen">
+        <h2>Resumen</h2>
+        <p class="fila"><span>Productos ({{ carrito.cantidadTotal() }})</span><span>{{ carrito.subtotal() + carrito.ahorro() | soles }}</span></p>
+        @if (carrito.ahorro() > 0) {
+          <p class="fila ahorro"><span>Descuentos</span><span>− {{ carrito.ahorro() | soles }}</span></p>
+        }
+        <p class="fila"><span>Envío</span><span class="texto-suave">Se calcula al finalizar</span></p>
+        <p class="fila total"><span>Subtotal</span><strong>{{ carrito.subtotal() | soles }}</strong></p>
+        @if (faltaParaEnvioGratis() > 0) {
+          <p class="alerta alerta--aviso">🚚 Agrega {{ faltaParaEnvioGratis() | soles }} más y tu delivery es gratis.</p>
+        } @else {
+          <p class="alerta alerta--info">🎉 ¡Tienes delivery gratis!</p>
+        }
+        <button type="button" class="btn btn--primario btn--bloque btn--grande" (click)="continuar()">Continuar compra</button>
+        @if (!auth.esCliente()) {
+          <p class="nota">Para comprar necesitas una cuenta.
+            <a routerLink="/login" [queryParams]="{ volver: '/checkout' }">Inicia sesión</a> o
+            <a routerLink="/registro" [queryParams]="{ volver: '/checkout' }">créala gratis</a>.</p>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="vacio-pagina">
+      <span>🛒</span>
+      <h2>Tu carrito está vacío</h2>
+      <p class="texto-suave">Explora nuestros productos y agrega lo que necesites.</p>
+      <a routerLink="/productos" class="btn btn--primario">Ver productos</a>
+    </div>
+  }
+</div>

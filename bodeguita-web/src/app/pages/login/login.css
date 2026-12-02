@@ -1,0 +1,24 @@
+.login {
+  min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: center;
+  padding: 40px max(24px, 6vw);
+  background: radial-gradient(circle at 15% 20%, #fed7aa 0, transparent 40%), linear-gradient(135deg, #fff7ed, #f6f5f3);
+}
+.presentacion .logo { font-size: 56px; }
+.presentacion h1 { font-size: 42px; margin: 8px 0; letter-spacing: -.02em; }
+.presentacion p { font-size: 18px; color: var(--texto-suave); max-width: 460px; }
+.presentacion ul { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 10px; font-weight: 500; }
+.formulario { max-width: 420px; width: 100%; justify-self: center; padding: 30px; }
+.formulario h2 { font-size: 22px; margin-bottom: 4px; }
+.formulario > p { margin: 0 0 18px; }
+.formulario .alerta { margin-bottom: 14px; }
+.clave { display: flex; gap: 6px; }
+.clave button { border: 1px solid var(--borde); background: #fff; border-radius: 10px; padding: 0 12px; cursor: pointer; }
+.registro { text-align: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 14px; }
+.logo-enlace { text-decoration: none; }
+@media (max-width: 860px) {
+  .login { grid-template-columns: 1fr; }
+  .presentacion { text-align: center; }
+  .presentacion p { margin: 0 auto; }
+  .presentacion ul { justify-content: center; }
+}
+.olvido { text-align: center; margin: 14px 0 0; font-size: 14px; }

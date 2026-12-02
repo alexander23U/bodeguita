@@ -1,0 +1,83 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>🔐 Usuarios</h1>
+    <p>Cuentas de acceso al sistema y sus roles.</p>
+  </div>
+  <button type="button" class="btn btn--primario" (click)="nuevo()">+ Nuevo usuario</button>
+</div>
+
+<div class="tabla-contenedor">
+  <table>
+    <thead><tr><th>Usuario</th><th>Nombre completo</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      @for (u of usuarios(); track u.id) {
+        <tr>
+          <td><strong>{{ u.username }}</strong> @if (esUnoMismo(u)) { <small class="texto-suave">(usted)</small> }</td>
+          <td>{{ u.nombreCompleto }}</td>
+          <td>{{ u.email || '—' }}</td>
+          <td><span class="badge" [class.badge--admin]="u.rol === 'ADMIN'">{{ u.rol }}</span></td>
+          <td><span class="badge" [class.badge--ok]="u.activo" [class.badge--gris]="!u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span></td>
+          <td>
+            <div class="acciones">
+              <button type="button" class="btn btn--secundario btn--chico" (click)="editar(u)">✏️ Editar</button>
+              @if (!esUnoMismo(u)) {
+                <button type="button" class="btn btn--peligro btn--chico" (click)="eliminar(u)">🗑️</button>
+              }
+            </div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (modalAbierto()) {
+  <app-modal [titulo]="editando() ? 'Editar usuario' : 'Nuevo usuario'" (cerrar)="modalAbierto.set(false)">
+    <form class="form" [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-fila">
+        <div class="campo">
+          <label for="username">Usuario *</label>
+          <input id="username" formControlName="username" placeholder="cajero2" />
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <p class="error">{{ form.controls.username.getError('servidor') || '4 a 40 caracteres: minúsculas, números, punto o guion bajo' }}</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="rol">Rol *</label>
+          <select id="rol" formControlName="rol" [attr.disabled]="esUnoMismo(editando()) ? true : null">
+            <option value="VENDEDOR">VENDEDOR</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="nombre">Nombre completo *</label>
+        <input id="nombre" formControlName="nombreCompleto" />
+        @if (form.controls.nombreCompleto.touched && form.controls.nombreCompleto.invalid) {
+          <p class="error">Campo obligatorio</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="correo">Correo (para recuperar contraseña)</label>
+        <input id="correo" type="email" formControlName="email" placeholder="usuario@gmail.com" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <p class="error">{{ form.controls.email.getError('servidor') || 'Correo no válido' }}</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="password">{{ editando() ? 'Nueva contraseña (opcional)' : 'Contraseña *' }}</label>
+        <input id="password" type="password" formControlName="password" autocomplete="new-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <p class="error">Mínimo 6 caracteres</p>
+        }
+      </div>
+      @if (!esUnoMismo(editando())) {
+        <label class="check"><input type="checkbox" formControlName="activo" /> Usuario activo</label>
+      }
+      <div class="form-acciones">
+        <button type="button" class="btn btn--secundario" (click)="modalAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+      </div>
+    </form>
+  </app-modal>
+}

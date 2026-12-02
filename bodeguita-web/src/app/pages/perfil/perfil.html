@@ -1,0 +1,91 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>👤 Mi perfil</h1>
+    <p>Actualice sus datos, su correo de recuperación y su contraseña.</p>
+  </div>
+</div>
+
+<div class="rejilla rejilla--2">
+  <section class="tarjeta">
+    @if (usuario(); as u) {
+      <div class="perfil-cabecera">
+        <div class="avatar">{{ u.nombreCompleto.charAt(0) }}</div>
+        <div>
+          <h2>{{ u.nombreCompleto }}</h2>
+          <span class="badge" [class.badge--admin]="u.rol === 'ADMIN'">{{ u.rol }}</span>
+        </div>
+      </div>
+      <dl class="datos">
+        <dt>Usuario</dt><dd>{{ u.username }}</dd>
+        <dt>Correo</dt><dd>{{ u.email || 'Sin correo registrado' }}</dd>
+        <dt>Permisos</dt>
+        <dd>{{ u.rol === 'ADMIN' ? 'Acceso total: catálogo, usuarios, anulaciones y reportes' : 'Ventas, clientes y consulta del catálogo' }}</dd>
+      </dl>
+    }
+
+    <h2 style="margin-top: 24px">Datos personales</h2>
+    <form class="form" [formGroup]="formDatos" (ngSubmit)="guardarDatos()">
+      <div class="campo">
+        <label for="nombre">Nombre completo *</label>
+        <input id="nombre" formControlName="nombreCompleto" />
+        @if (formDatos.controls.nombreCompleto.touched && formDatos.controls.nombreCompleto.invalid) {
+          <p class="error">El nombre es obligatorio</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="email">Correo (Gmail)</label>
+        <input id="email" type="email" formControlName="email" placeholder="usuario@gmail.com" />
+        <p class="ayuda">Se usa para recuperar la contraseña si la olvida.</p>
+        @if (formDatos.controls.email.touched && formDatos.controls.email.invalid) {
+          <p class="error">{{ formDatos.controls.email.getError('servidor') || 'Correo no válido' }}</p>
+        }
+      </div>
+      @if (!usuario()?.email) {
+        <p class="alerta alerta--info">💡 Registre su correo para poder recuperar la contraseña.</p>
+      }
+      <div class="form-acciones">
+        <button type="submit" class="btn btn--primario" [disabled]="guardandoDatos() || formDatos.pristine">
+          {{ guardandoDatos() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>🔒 Cambiar contraseña</h2>
+    <form class="form" [formGroup]="formClave" (ngSubmit)="cambiarClave()">
+      <div class="campo">
+        <label for="actual">Contraseña actual *</label>
+        <input id="actual" [type]="verClaves() ? 'text' : 'password'" formControlName="passwordActual" autocomplete="current-password" />
+        @if (formClave.controls.passwordActual.touched && formClave.controls.passwordActual.invalid) {
+          <p class="error">Ingrese su contraseña actual</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="nueva">Nueva contraseña *</label>
+        <input id="nueva" [type]="verClaves() ? 'text' : 'password'" formControlName="passwordNueva" autocomplete="new-password" />
+        <div class="fuerza" aria-hidden="true">
+          <span [style.width.%]="fuerza() * 25"
+                [style.background]="fuerza() <= 1 ? 'var(--rojo)' : fuerza() <= 2 ? 'var(--primario)' : 'var(--verde)'"></span>
+        </div>
+        <p class="ayuda">Mínimo 6 caracteres. Más segura con mayúsculas, números y símbolos.</p>
+        @if (formClave.controls.passwordNueva.touched && formClave.controls.passwordNueva.invalid) {
+          <p class="error">Mínimo 6 caracteres</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="confirmacion">Confirmar nueva contraseña *</label>
+        <input id="confirmacion" [type]="verClaves() ? 'text' : 'password'" formControlName="confirmacion" autocomplete="new-password" />
+        @if (formClave.controls.confirmacion.touched && formClave.hasError('noCoinciden')) {
+          <p class="error">Las contraseñas no coinciden</p>
+        }
+      </div>
+      <label class="check"><input type="checkbox" [checked]="verClaves()" (change)="verClaves.set(!verClaves())" /> Mostrar contraseñas</label>
+      <div class="form-acciones">
+        <button type="submit" class="btn btn--primario" [disabled]="guardandoClave()">
+          {{ guardandoClave() ? 'Actualizando…' : 'Cambiar contraseña' }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

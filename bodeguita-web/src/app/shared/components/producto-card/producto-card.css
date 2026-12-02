@@ -1,0 +1,25 @@
+.card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--borde); border-radius: 16px;
+  overflow: hidden; height: 100%; transition: box-shadow .2s, transform .2s; }
+.card:hover { box-shadow: 0 10px 28px rgba(28, 25, 23, .1); transform: translateY(-2px); }
+.card__imagen { position: relative; display: grid; place-items: center; padding: 16px; background: #fafaf9; aspect-ratio: 1 / .85; }
+.card__oferta { position: absolute; top: 10px; left: 10px; background: var(--rojo); color: #fff; font-weight: 800;
+  font-size: 13px; padding: 3px 9px; border-radius: 999px; z-index: 1; }
+.card__agotado { position: absolute; top: 10px; right: 10px; background: var(--oscuro); color: #fff; font-size: 12px;
+  font-weight: 700; padding: 3px 9px; border-radius: 999px; z-index: 1; }
+.card__cuerpo { display: grid; gap: 4px; padding: 12px 14px 4px; flex: 1; align-content: start; }
+.card__categoria { font-size: 12px; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+.card__nombre { color: var(--texto); text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.3;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.card__nombre:hover { color: var(--primario-oscuro); }
+.card__precios { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+.card__precios strong { font-size: 20px; color: var(--primario-oscuro); }
+.card__precios s { color: var(--texto-suave); font-size: 14px; }
+.card__pocos { font-size: 12px; font-weight: 700; color: var(--rojo); }
+.card__accion { padding: 10px 14px 14px; }
+.card--agotado .card__imagen { opacity: .55; }
+.stepper { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; border: 2px solid var(--primario);
+  border-radius: 10px; overflow: hidden; }
+.stepper button { border: 0; background: var(--primario-suave); color: var(--primario-oscuro); font-size: 20px; font-weight: 700;
+  height: 38px; cursor: pointer; }
+.stepper button:hover { background: #fed7aa; }
+.stepper span { text-align: center; font-weight: 800; }

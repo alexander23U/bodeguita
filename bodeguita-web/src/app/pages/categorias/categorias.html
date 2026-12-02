@@ -1,0 +1,71 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>🏷️ Categorías</h1>
+    <p>Organización del catálogo de la bodega.</p>
+  </div>
+  <button *appSiRol="'ADMIN'" type="button" class="btn btn--primario" (click)="nuevo()">+ Nueva categoría</button>
+</div>
+
+@if (cargando()) {
+  <p class="cargando">Cargando categorías…</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Nombre</th><th>Descripción</th><th>Estado</th>@if (auth.esAdmin()) {<th></th>}</tr>
+      </thead>
+      <tbody>
+        @for (c of categorias(); track c.id) {
+          <tr>
+            <td class="texto-suave">{{ c.id }}</td>
+            <td><strong>{{ c.nombre }}</strong></td>
+            <td>{{ c.descripcion || '—' }}</td>
+            <td>
+              <span class="badge" [class.badge--ok]="c.activo" [class.badge--gris]="!c.activo">
+                {{ c.activo ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            @if (auth.esAdmin()) {
+              <td>
+                <div class="acciones">
+                  <button type="button" class="btn btn--secundario btn--chico" (click)="editar(c)">✏️ Editar</button>
+                  <button type="button" class="btn btn--peligro btn--chico" (click)="eliminar(c)">🗑️</button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vacio">No hay categorías registradas</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+
+@if (modalAbierto()) {
+  <app-modal [titulo]="editando() ? 'Editar categoría' : 'Nueva categoría'" (cerrar)="modalAbierto.set(false)">
+    <form class="form" [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="campo">
+        <label for="nombre">Nombre *</label>
+        <input id="nombre" formControlName="nombre" placeholder="Ej. Frutas y verduras" />
+        @if (form.controls.nombre.touched && form.controls.nombre.hasError('required')) {
+          <p class="error">El nombre es obligatorio</p>
+        }
+        @if (form.controls.nombre.hasError('servidor')) {
+          <p class="error">{{ form.controls.nombre.getError('servidor') }}</p>
+        }
+      </div>
+      <div class="campo">
+        <label for="descripcion">Descripción</label>
+        <textarea id="descripcion" rows="3" formControlName="descripcion"></textarea>
+      </div>
+      <label class="check"><input type="checkbox" formControlName="activo" /> Categoría activa</label>
+      <div class="form-acciones">
+        <button type="button" class="btn btn--secundario" (click)="modalAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn--primario" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Guardar' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+}

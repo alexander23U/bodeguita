@@ -1,0 +1,58 @@
+<div class="contenedor">
+  @if (producto(); as p) {
+    <nav class="migas"><a routerLink="/">Inicio</a> › <a routerLink="/productos" [queryParams]="{ categoriaId: p.categoriaId }">{{ p.categoriaNombre }}</a> › <span>{{ p.nombre }}</span></nav>
+    <div class="ficha">
+      <div class="ficha__foto">
+        @if (p.descuento > 0) { <span class="ficha__oferta">-{{ p.descuento }}%</span> }
+        <app-producto-imagen [url]="p.imagenUrl" [categoria]="p.categoriaNombre" [alt]="p.nombre" [tamanio]="340" />
+      </div>
+      <div class="ficha__info">
+        <span class="ficha__categoria">{{ p.categoriaNombre }} · Cód. {{ p.codigo }}</span>
+        <h1>{{ p.nombre }}</h1>
+        <div class="ficha__precios">
+          <strong>{{ p.precioFinal | soles }}</strong>
+          @if (p.descuento > 0) {
+            <s>{{ p.precio | soles }}</s>
+            <span class="badge badge--mal">Ahorras {{ p.precio - p.precioFinal | soles }}</span>
+          }
+        </div>
+        <p class="texto-suave">Precio incluye IGV.</p>
+        @if (p.descripcion) { <p>{{ p.descripcion }}</p> }
+
+        @if (p.stock > 0) {
+          <p class="stock" [class.stock--pocos]="p.stock <= 5">
+            {{ p.stock <= 5 ? '⚠️ ¡Solo quedan ' + p.stock + ' unidades!' : '✅ Disponible (' + p.stock + ' en stock)' }}
+          </p>
+          <div class="compra">
+            <div class="cantidad">
+              <button type="button" (click)="cambiarCantidad(-1)" aria-label="Menos">−</button>
+              <span>{{ cantidad() }}</span>
+              <button type="button" (click)="cambiarCantidad(1)" aria-label="Más">+</button>
+            </div>
+            <button type="button" class="btn btn--primario btn--grande" (click)="agregar()">🛒 Agregar al carrito</button>
+            <button type="button" class="btn btn--secundario btn--grande" (click)="agregar(true)">Comprar ahora</button>
+          </div>
+        } @else {
+          <p class="alerta alerta--error">😔 Producto agotado por ahora.</p>
+        }
+        <ul class="garantias">
+          <li>🚚 Delivery en Cajamarca o recojo en tienda</li>
+          <li>📱 Paga con Yape o en efectivo al recibir</li>
+        </ul>
+      </div>
+    </div>
+
+    @if (relacionados().length) {
+      <section class="relacionados">
+        <h2>También te puede interesar</h2>
+        <div class="rejilla-productos">
+          @for (r of relacionados(); track r.id) { <app-producto-card [producto]="r" /> }
+        </div>
+      </section>
+    }
+  } @else if (noEncontrado()) {
+    <div class="vacio-pagina"><span>😕</span><h2>Producto no disponible</h2><a routerLink="/productos" class="btn btn--primario">Ver productos</a></div>
+  } @else {
+    <p class="cargando">Cargando producto…</p>
+  }
+</div>

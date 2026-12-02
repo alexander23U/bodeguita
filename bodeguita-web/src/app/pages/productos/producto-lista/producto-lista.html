@@ -1,0 +1,83 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>📦 Productos</h1>
+    <p>{{ productos().length }} productos · <strong>{{ totalStockBajo() }}</strong> con stock bajo</p>
+  </div>
+  <a *appSiRol="'ADMIN'" routerLink="/admin/productos/nuevo" class="btn btn--primario">+ Nuevo producto</a>
+</div>
+
+<div class="barra">
+  <!-- Comunicación hijo -> padre: (buscar) es un output del componente app-buscador -->
+  <app-buscador placeholder="Buscar por nombre o código…" (buscar)="alBuscar($event)" />
+
+  <!-- Two-way binding con ngModel -->
+  <select class="control" style="max-width: 230px" [ngModel]="categoriaId()" (ngModelChange)="alCambiarCategoria($event)">
+    <option [ngValue]="null">Todas las categorías</option>
+    @for (c of categorias(); track c.id) {
+      <option [ngValue]="c.id">{{ c.nombre }}</option>
+    }
+  </select>
+
+  <label class="check">
+    <input type="checkbox" [checked]="soloStockBajo()" (change)="soloStockBajo.set(!soloStockBajo())" />
+    Solo stock bajo
+  </label>
+</div>
+
+@if (cargando()) {
+  <p class="cargando">Cargando productos…</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th><th>Producto</th><th>Categoría</th>
+          <th class="num">Precio</th><th class="num">Stock</th><th>Estado</th>
+          @if (auth.esAdmin()) {<th></th>}
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of visibles(); track p.id) {
+          <tr [appStockBajo]="p.stockBajo">
+            <td><code>{{ p.codigo }}</code></td>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <app-producto-imagen [url]="p.imagenUrl" [categoria]="p.categoriaNombre" [alt]="p.nombre" [tamanio]="42" />
+                <strong>{{ p.nombre }}</strong>
+              </div>
+            </td>
+            <td>{{ p.categoriaNombre }}</td>
+            <td class="num">
+              @if (p.precioOferta) {
+                <strong class="oferta">{{ p.precioOferta | soles }}</strong><br /><s class="texto-suave">{{ p.precio | soles }}</s>
+              } @else { {{ p.precio | soles }} }
+            </td>
+            <td class="num">
+              <span class="badge" [class.badge--mal]="p.stockBajo" [class.badge--ok]="!p.stockBajo">{{ p.stock }}</span>
+              <br /><small class="texto-suave">mín. {{ p.stockMinimo }}</small>
+            </td>
+            <td>
+              @if (!p.activo) {
+                <span class="badge badge--gris">Inactivo</span>
+              } @else if (p.stockBajo) {
+                <span class="badge badge--alerta">Reponer</span>
+              } @else {
+                <span class="badge badge--ok">Disponible</span>
+              }
+            </td>
+            @if (auth.esAdmin()) {
+              <td>
+                <div class="acciones">
+                  <a class="btn btn--secundario btn--chico" [routerLink]="['/admin/productos', p.id, 'editar']">✏️ Editar</a>
+                  <button type="button" class="btn btn--peligro btn--chico" (click)="eliminar(p)">🗑️</button>
+                </div>
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="vacio">No se encontraron productos</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

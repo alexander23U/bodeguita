@@ -1,0 +1,165 @@
+<!-- ===================== Barra superior ===================== -->
+<div class="topbar">
+  <span>🚚 Delivery en Cajamarca · <strong>gratis desde {{ (config()?.deliveryGratisDesde ?? 80) | soles }}</strong></span>
+  <span class="topbar__oculto">🕖 {{ config()?.horario }}</span>
+  <span class="topbar__oculto">📍 {{ config()?.direccionTienda }}</span>
+</div>
+
+<!-- ===================== Cabecera ===================== -->
+<header class="cabecera">
+  <div class="cabecera__fila contenedor">
+    <a routerLink="/" class="logo">
+      <span class="logo__icono">🏪</span>
+      <span><strong>Mi Bodeguita</strong><small>Tu bodega de confianza</small></span>
+    </a>
+
+    <form class="buscador" (submit)="buscar($event, campo)" role="search">
+      <input #campo type="search" placeholder="¿Qué estás buscando? Arroz, leche, queso…" aria-label="Buscar productos" />
+      <button type="submit" aria-label="Buscar">🔎</button>
+    </form>
+
+    <div class="acciones">
+      <!-- Cuenta -->
+      <div class="cuenta">
+        @if (auth.sesion(); as s) {
+          <button type="button" class="accion" (click)="menuCuenta.set(!menuCuenta())">
+            <span class="accion__icono">👤</span>
+            <span class="accion__texto"><small>Hola,</small> {{ s.nombreCompleto.split(' ')[0] }} ▾</span>
+          </button>
+          @if (menuCuenta()) {
+            <div class="menu" (click)="menuCuenta.set(false)">
+              @if (auth.esCliente()) {
+                <a routerLink="/mis-pedidos">📦 Mis pedidos</a>
+                <a routerLink="/mi-cuenta">⚙️ Mi cuenta</a>
+              } @else {
+                <a routerLink="/admin/dashboard">🧑‍💼 Panel de la bodega</a>
+              }
+              <button type="button" (click)="cerrarSesion()">🚪 Cerrar sesión</button>
+            </div>
+          }
+        } @else {
+          <a routerLink="/login" class="accion">
+            <span class="accion__icono">👤</span>
+            <span class="accion__texto"><small>Bienvenido</small> Inicia sesión</span>
+          </a>
+        }
+      </div>
+
+      <!-- Carrito -->
+      <button type="button" class="accion accion--carrito" (click)="carrito.abierto.set(true)" aria-label="Ver carrito">
+        <span class="accion__icono">🛒
+          @if (carrito.cantidadTotal() > 0) { <span class="contador">{{ carrito.cantidadTotal() }}</span> }
+        </span>
+        <span class="accion__texto"><small>Mi carrito</small> {{ carrito.subtotal() | soles }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Categorías -->
+  <nav class="categorias">
+    <div class="contenedor categorias__lista">
+      <a routerLink="/productos" [queryParams]="{}" routerLinkActive="activa" [routerLinkActiveOptions]="{ exact: true }">🛍️ Todo</a>
+      <a routerLink="/productos" [queryParams]="{ ofertas: true }" class="categoria--oferta">🔥 Ofertas</a>
+      @for (c of categorias(); track c.id) {
+        <a routerLink="/productos" [queryParams]="{ categoriaId: c.id }">{{ icono(c.nombre) }} {{ c.nombre }}</a>
+      }
+    </div>
+  </nav>
+</header>
+
+<main class="principal">
+  <router-outlet />
+</main>
+
+<!-- ===================== Pie de página ===================== -->
+<footer class="pie">
+  <div class="contenedor pie__columnas">
+    <div>
+      <p class="pie__marca">🏪 Mi Bodeguita</p>
+      <p>Abarrotes, bebidas, lácteos y productos cajamarquinos a un clic. Recoge en tienda o recíbelo en tu casa.</p>
+    </div>
+    <div>
+      <p class="pie__titulo">Atención</p>
+      <p>📍 {{ config()?.direccionTienda }}</p>
+      <p>🕖 {{ config()?.horario }}</p>
+      <p>💬 <a [href]="enlaceWhatsapp()" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+    </div>
+    <div>
+      <p class="pie__titulo">Mi cuenta</p>
+      @if (auth.esCliente()) {
+        <p><a routerLink="/mis-pedidos">Mis pedidos</a></p>
+        <p><a routerLink="/mi-cuenta">Mis datos</a></p>
+      } @else {
+        <p><a routerLink="/login">Iniciar sesión</a></p>
+        <p><a routerLink="/registro">Crear cuenta</a></p>
+      }
+      <p><a routerLink="/carrito">Mi carrito</a></p>
+    </div>
+    <div>
+      <p class="pie__titulo">Formas de pago</p>
+      <p>💵 Efectivo contra entrega</p>
+      <p>📱 Yape / Plin</p>
+      <p>🏬 Recojo en tienda gratis</p>
+    </div>
+  </div>
+  <p class="pie__legal">© {{ anio }} Mi Bodeguita · Cajamarca, Perú · Proyecto académico de Soluciones Web</p>
+</footer>
+
+<!-- ===================== Carrito lateral ===================== -->
+@if (carrito.abierto()) {
+  <div class="drawer__fondo" (click)="carrito.abierto.set(false)"></div>
+  <aside class="drawer" aria-label="Carrito de compras">
+    <header class="drawer__cabecera">
+      <h2>🛒 Mi carrito ({{ carrito.cantidadTotal() }})</h2>
+      <button type="button" (click)="carrito.abierto.set(false)" aria-label="Cerrar">✕</button>
+    </header>
+
+    @if (carrito.items().length) {
+      @if (faltaParaEnvioGratis() > 0) {
+        <p class="drawer__envio">Te faltan <strong>{{ faltaParaEnvioGratis() | soles }}</strong> para el delivery gratis 🚚</p>
+      } @else {
+        <p class="drawer__envio drawer__envio--ok">🎉 ¡Tu delivery es gratis!</p>
+      }
+      <ul class="drawer__lista">
+        @for (i of carrito.items(); track i.productoId) {
+          <li>
+            <app-producto-imagen [url]="i.imagenUrl" [categoria]="i.categoria" [alt]="i.nombre" [tamanio]="56" />
+            <div class="drawer__info">
+              <strong>{{ i.nombre }}</strong>
+              <span>{{ i.precioFinal | soles }} c/u</span>
+              <div class="mini-stepper">
+                <button type="button" (click)="carrito.cambiarCantidad(i.productoId, i.cantidad - 1)">−</button>
+                <span>{{ i.cantidad }}</span>
+                <button type="button" (click)="carrito.cambiarCantidad(i.productoId, i.cantidad + 1)" [disabled]="i.cantidad >= i.stock">+</button>
+              </div>
+            </div>
+            <div class="drawer__precio">
+              <strong>{{ i.precioFinal * i.cantidad | soles }}</strong>
+              <button type="button" (click)="carrito.quitar(i.productoId)" aria-label="Quitar">🗑️</button>
+            </div>
+          </li>
+        }
+      </ul>
+      <footer class="drawer__pie">
+        @if (carrito.ahorro() > 0) {
+          <p class="drawer__ahorro">Estás ahorrando {{ carrito.ahorro() | soles }}</p>
+        }
+        <p class="drawer__total"><span>Subtotal</span><strong>{{ carrito.subtotal() | soles }}</strong></p>
+        <button type="button" class="btn btn--primario btn--bloque" (click)="irACheckout()">Finalizar compra</button>
+        <a routerLink="/carrito" class="btn btn--secundario btn--bloque" (click)="carrito.abierto.set(false)">Ver carrito</a>
+      </footer>
+    } @else {
+      <div class="drawer__vacio">
+        <span>🛒</span>
+        <p>Tu carrito está vacío</p>
+        <a routerLink="/productos" class="btn btn--primario" (click)="carrito.abierto.set(false)">Ver productos</a>
+      </div>
+    }
+  </aside>
+}
+
+<!-- Botón flotante de WhatsApp -->
+<a class="whatsapp" [href]="enlaceWhatsapp()" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+  <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.2.9 3 1 4.1.8.7-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4Z"/></svg>
+  <span>¿Consultas?</span>
+</a>

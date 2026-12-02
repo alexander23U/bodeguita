@@ -1,0 +1,6 @@
+.contenedor { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+.titulo { margin: 26px 0 18px; font-size: 28px; }
+.rejilla-cuenta { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+.rejilla-cuenta h2 { margin: 0 0 4px; font-size: 19px; }
+.rejilla-cuenta .texto-suave { margin: 0 0 14px; }
+@media (max-width: 800px) { .rejilla-cuenta { grid-template-columns: 1fr; } }

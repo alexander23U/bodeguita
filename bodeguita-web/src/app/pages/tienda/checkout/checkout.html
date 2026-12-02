@@ -1,0 +1,127 @@
+<div class="contenedor">
+  @if (confirmado(); as p) {
+    <section class="tarjeta exito">
+      <span class="exito__icono">🎉</span>
+      <h1>¡Gracias por tu compra!</h1>
+      <p>Tu pedido <strong>{{ p.codigo }}</strong> fue registrado por un total de <strong>{{ p.total | soles }}</strong>.</p>
+      <p class="texto-suave">
+        @if (p.metodoPago === 'YAPE') { Verificaremos tu Yape (operación {{ p.numeroOperacion }}) y confirmaremos tu pedido. }
+        @else { Pagarás en efectivo al {{ p.tipoEntrega === 'DELIVERY' ? 'recibir tu pedido' : 'recogerlo en tienda' }}. }
+        Puedes seguir su estado en "Mis pedidos".
+      </p>
+      <div class="exito__botones">
+        <a routerLink="/mis-pedidos" class="btn btn--primario">Ver mis pedidos</a>
+        <a routerLink="/productos" class="btn btn--secundario">Seguir comprando</a>
+      </div>
+    </section>
+  } @else if (!carrito.items().length) {
+    <div class="vacio-pagina"><span>🛒</span><h2>Tu carrito está vacío</h2><a routerLink="/productos" class="btn btn--primario">Ver productos</a></div>
+  } @else {
+    <h1 class="titulo">Finalizar compra</h1>
+    <form class="checkout" [formGroup]="form" (ngSubmit)="confirmar()">
+      <div class="pasos">
+        <!-- 1. Entrega -->
+        <section class="tarjeta paso">
+          <h2><span>1</span> ¿Cómo quieres recibir tu pedido?</h2>
+          <div class="opciones">
+            <label class="opcion" [class.activa]="esDelivery()">
+              <input type="radio" formControlName="tipoEntrega" value="DELIVERY" />
+              <span class="opcion__icono">🚚</span>
+              <span><strong>Delivery</strong>
+                @if (config(); as c) {
+                  {{ carrito.subtotal() >= c.deliveryGratisDesde ? '¡Gratis!' : (c.costoDelivery | soles) + ' · gratis desde ' + (c.deliveryGratisDesde | soles) }}
+                }
+              </span>
+            </label>
+            <label class="opcion" [class.activa]="!esDelivery()">
+              <input type="radio" formControlName="tipoEntrega" value="RECOJO" />
+              <span class="opcion__icono">🏬</span>
+              <span><strong>Recojo en tienda</strong>Gratis</span>
+            </label>
+          </div>
+
+          @if (esDelivery()) {
+            <div class="form">
+              <div class="campo">
+                <label for="dir">Dirección de entrega *</label>
+                <input id="dir" formControlName="direccionEntrega" placeholder="Jr. Amalia Puga 320, Cajamarca" />
+                @if (invalido('direccionEntrega')) { <p class="error">{{ form.controls.direccionEntrega.getError('servidor') || 'Ingresa la dirección de entrega' }}</p> }
+              </div>
+              <div class="campo">
+                <label for="ref">Referencia</label>
+                <input id="ref" formControlName="referencia" placeholder="Frente al parque, puerta verde" />
+              </div>
+            </div>
+          } @else {
+            @if (config(); as c) {
+              <p class="alerta alerta--info">📍 {{ c.direccionTienda }}<br />🕒 {{ c.horario }}</p>
+            }
+          }
+          <div class="campo">
+            <label for="tel">Celular de contacto *</label>
+            <input id="tel" formControlName="telefonoContacto" inputmode="numeric" maxlength="9" placeholder="976123456" />
+            @if (invalido('telefonoContacto')) { <p class="error">9 dígitos y empieza con 9</p> }
+          </div>
+        </section>
+
+        <!-- 2. Pago -->
+        <section class="tarjeta paso">
+          <h2><span>2</span> Método de pago</h2>
+          <div class="opciones">
+            <label class="opcion" [class.activa]="!esYape()">
+              <input type="radio" formControlName="metodoPago" value="CONTRA_ENTREGA" />
+              <span class="opcion__icono">💵</span>
+              <span><strong>Contra entrega</strong>Pagas en efectivo al recibir</span>
+            </label>
+            <label class="opcion" [class.activa]="esYape()">
+              <input type="radio" formControlName="metodoPago" value="YAPE" />
+              <span class="opcion__icono yape">Y</span>
+              <span><strong>Yape</strong>Yapea y registra la operación</span>
+            </label>
+          </div>
+          @if (esYape()) {
+            @if (config(); as c) {
+              <div class="yape-caja">
+                <p>Yapea <strong>{{ total() | soles }}</strong> al número</p>
+                <p class="yape-numero">{{ c.yapeNumero }}</p>
+                <p class="texto-suave">A nombre de {{ c.yapeTitular }}</p>
+              </div>
+            }
+            <div class="campo">
+              <label for="op">N.° de operación de Yape *</label>
+              <input id="op" formControlName="numeroOperacion" inputmode="numeric" maxlength="12" placeholder="Ej. 01234567" />
+              @if (invalido('numeroOperacion')) { <p class="error">Ingresa el número de operación (6 a 12 dígitos)</p> }
+            </div>
+          }
+          <div class="campo">
+            <label for="notas">Notas para la tienda (opcional)</label>
+            <textarea id="notas" formControlName="notas" rows="2" placeholder="Ej. Llamar antes de llegar"></textarea>
+          </div>
+        </section>
+      </div>
+
+      <!-- Resumen -->
+      <aside class="tarjeta resumen">
+        <h2>Tu pedido</h2>
+        <ul class="items">
+          @for (i of carrito.items(); track i.productoId) {
+            <li>
+              <app-producto-imagen [url]="i.imagenUrl" [categoria]="i.categoria" [alt]="i.nombre" [tamanio]="44" />
+              <span>{{ i.nombre }}<small class="texto-suave">{{ i.cantidad }} × {{ i.precioFinal | soles }}</small></span>
+              <strong>{{ i.precioFinal * i.cantidad | soles }}</strong>
+            </li>
+          }
+        </ul>
+        <p class="fila"><span>Subtotal</span><span>{{ carrito.subtotal() | soles }}</span></p>
+        @if (carrito.ahorro() > 0) { <p class="fila ahorro"><span>Ahorraste</span><span>{{ carrito.ahorro() | soles }}</span></p> }
+        <p class="fila"><span>Envío</span><span>{{ costoEnvio() > 0 ? (costoEnvio() | soles) : 'Gratis' }}</span></p>
+        <p class="fila total"><span>Total</span><strong>{{ total() | soles }}</strong></p>
+        @if (error()) { <p class="alerta alerta--error">{{ error() }}</p> }
+        <button type="submit" class="btn btn--primario btn--bloque btn--grande" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando pedido…' : 'Confirmar pedido' }}
+        </button>
+        <a routerLink="/carrito" class="volver">← Volver al carrito</a>
+      </aside>
+    </form>
+  }
+</div>

@@ -1,0 +1,36 @@
+.contenedor { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 18px; }
+.cabecera h1 { margin: 0; font-size: 28px; }
+.pedido { padding: 0; margin-bottom: 14px; overflow: hidden; }
+.pedido__cabecera { width: 100%; display: grid; grid-template-columns: 1fr auto auto auto; gap: 16px; align-items: center;
+  padding: 16px 20px; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; color: inherit; }
+.pedido__cabecera div { display: grid; }
+.flecha { color: var(--texto-suave); font-size: 12px; }
+.pedido__cuerpo { border-top: 1px solid var(--borde); padding: 18px 20px; display: grid; gap: 14px; justify-items: start; }
+.pedido__cuerpo > * { width: 100%; }
+.pedido__cuerpo > .btn { width: auto; }
+.estado { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #f5f5f4; }
+.estado--pendiente { background: #fef3c7; color: #92400e; }
+.estado--confirmado { background: #dbeafe; color: #1e40af; }
+.estado--listo { background: #ede9fe; color: #5b21b6; }
+.estado--entregado { background: #dcfce7; color: #166534; }
+.estado--cancelado { background: #fee2e2; color: #991b1b; }
+.linea { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); position: relative; }
+.linea li { display: grid; justify-items: center; gap: 6px; font-size: 13px; color: var(--texto-suave); text-align: center; position: relative; }
+.linea li::before { content: ''; position: absolute; top: 20px; left: -50%; width: 100%; height: 3px; background: var(--borde); z-index: 0; }
+.linea li:first-child::before { display: none; }
+.linea li span { width: 40px; height: 40px; border-radius: 50%; background: #f5f5f4; display: grid; place-items: center; font-size: 18px; position: relative; z-index: 1; filter: grayscale(1); }
+.linea li.hecho { color: var(--texto); font-weight: 600; }
+.linea li.hecho::before { background: var(--primario); }
+.linea li.hecho span { background: var(--primario-suave); filter: none; }
+.linea li.actual span { box-shadow: 0 0 0 3px var(--primario); }
+.datos p { margin: 4px 0; font-size: 14px; }
+.tabla-mini { border-collapse: collapse; font-size: 14px; }
+.tabla-mini td { padding: 6px 4px; border-bottom: 1px solid var(--borde); }
+.tabla-mini td:first-child { width: 50px; color: var(--texto-suave); }
+.tabla-mini tfoot td { border: 0; padding: 3px 4px; }
+.tabla-mini .total td { font-weight: 800; font-size: 16px; }
+@media (max-width: 600px) {
+  .pedido__cabecera { grid-template-columns: 1fr auto; }
+  .linea li { font-size: 11px; }
+}

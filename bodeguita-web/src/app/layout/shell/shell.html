@@ -1,0 +1,41 @@
+<aside class="lateral" [class.abierto]="menuAbierto()">
+  <div class="marca">
+    <span class="marca__logo">🏪</span>
+    <div>
+      <strong>Mi Bodeguita</strong>
+      <small>Cajamarca · Ventas e inventario</small>
+    </div>
+  </div>
+
+  <nav>
+    @for (enlace of enlaces; track enlace.ruta) {
+      <a [routerLink]="enlace.ruta" routerLinkActive="activo" (click)="menuAbierto.set(false)">
+        <span aria-hidden="true">{{ enlace.icono }}</span> {{ enlace.texto }}
+      </a>
+    }
+    <a *appSiRol="'ADMIN'" routerLink="/admin/usuarios" routerLinkActive="activo" (click)="menuAbierto.set(false)">
+      <span aria-hidden="true">🔐</span> Usuarios
+    </a>
+  </nav>
+
+  <p class="version">Angular 21 · Spring Boot 4</p>
+</aside>
+
+<div class="principal">
+  <header class="cabecera">
+    <button type="button" class="hamburguesa" (click)="menuAbierto.set(!menuAbierto())" aria-label="Menú">☰</button>
+    <a class="usuario" routerLink="/admin/perfil" title="Ir a mi perfil">
+      <div class="usuario__avatar">{{ auth.sesion()?.nombreCompleto?.charAt(0) }}</div>
+      <div>
+        <strong>{{ auth.sesion()?.nombreCompleto }}</strong>
+        <span class="badge" [class.badge--admin]="auth.esAdmin()">{{ auth.sesion()?.rol }}</span>
+      </div>
+    </a>
+    <a routerLink="/" class="btn btn--secundario ver-tienda" title="Abrir la tienda en línea">🌐 Ver tienda</a>
+    <button type="button" class="btn btn--secundario" (click)="cerrarSesion()">Cerrar sesión</button>
+  </header>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>

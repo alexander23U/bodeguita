@@ -1,0 +1,58 @@
+<div class="contenedor">
+  <nav class="migas"><a routerLink="/">Inicio</a> › <a routerLink="/productos">Productos</a>
+    @if (categoriaActual(); as c) { › <span>{{ c.nombre }}</span> }</nav>
+
+  <div class="catalogo">
+    <aside class="filtros">
+      <h3>Categorías</h3>
+      <button type="button" [class.activo]="!categoriaId()" (click)="filtrar({ categoriaId: null })">Todas</button>
+      @for (c of categorias(); track c.id) {
+        <button type="button" [class.activo]="categoriaId() === '' + c.id" (click)="filtrar({ categoriaId: c.id, buscar: null })">
+          {{ c.nombre }}
+        </button>
+      }
+      <h3>Filtrar</h3>
+      <label class="check">
+        <input type="checkbox" [checked]="ofertas() === 'true'" (change)="filtrar({ ofertas: ofertas() === 'true' ? null : true })" />
+        Solo ofertas 🔥
+      </label>
+      @if (buscar() || categoriaId() || ofertas()) {
+        <button type="button" class="limpiar" (click)="limpiar()">✕ Quitar filtros</button>
+      }
+    </aside>
+
+    <section>
+      <div class="encabezado">
+        <div>
+          <h1>{{ titulo() }}</h1>
+          <p class="texto-suave">{{ cargando() ? 'Buscando…' : productos().length + ' producto(s)' }}</p>
+        </div>
+        <label class="orden">
+          Ordenar por
+          <select class="control" [value]="orden() ?? ''" (change)="filtrar({ orden: $any($event.target).value || null })">
+            <option value="">Nombre (A-Z)</option>
+            <option value="precio-asc">Precio: menor a mayor</option>
+            <option value="precio-desc">Precio: mayor a menor</option>
+            <option value="nuevos">Más recientes</option>
+          </select>
+        </label>
+      </div>
+
+      @if (cargando()) {
+        <p class="cargando">Cargando productos…</p>
+      } @else {
+        <div class="rejilla-productos">
+          @for (p of productos(); track p.id) {
+            <app-producto-card [producto]="p" />
+          } @empty {
+            <div class="sin-resultados">
+              <span>🔍</span>
+              <p>No encontramos productos con esos filtros.</p>
+              <button type="button" class="btn btn--primario" (click)="limpiar()">Ver todos los productos</button>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

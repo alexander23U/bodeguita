@@ -1,0 +1,66 @@
+<section class="hero">
+  <div class="contenedor hero__contenido">
+    <div class="hero__texto">
+      <span class="hero__etiqueta">🏪 Desde Cajamarca para tu mesa</span>
+      <h1>Tu bodega de confianza,<br />ahora <span>en línea</span></h1>
+      <p>Haz tu pedido en minutos, págalo con Yape o al recibirlo, y recógelo en tienda o recíbelo en tu casa.</p>
+      <div class="hero__botones">
+        <a routerLink="/productos" class="btn btn--primario btn--grande">Ver productos</a>
+        <a routerLink="/productos" [queryParams]="{ ofertas: true }" class="btn btn--blanco btn--grande">🔥 Ofertas de la semana</a>
+      </div>
+    </div>
+    <div class="hero__visual" aria-hidden="true">
+      <span class="burbuja b1">🧀</span><span class="burbuja b2">🥖</span><span class="burbuja b3">🥤</span>
+      <span class="burbuja b4">🌾</span><span class="hero__tienda">🏪</span>
+    </div>
+  </div>
+</section>
+
+<section class="contenedor beneficios">
+  <div><span>🚚</span><p><strong>Delivery en Cajamarca</strong>Gratis desde {{ (config()?.deliveryGratisDesde ?? 80) | soles }}</p></div>
+  <div><span>📱</span><p><strong>Paga con Yape</strong>o en efectivo al recibir</p></div>
+  <div><span>🏬</span><p><strong>Recojo en tienda</strong>Sin costo adicional</p></div>
+  <div><span>🧀</span><p><strong>Productos cajamarquinos</strong>Queso, manjar y más</p></div>
+</section>
+
+<section class="contenedor seccion">
+  <div class="seccion__cabecera"><h2>Compra por categorías</h2><a routerLink="/productos">Ver todo →</a></div>
+  <div class="cats">
+    @for (c of categorias(); track c.id) {
+      <a class="cat" routerLink="/productos" [queryParams]="{ categoriaId: c.id }">
+        <span>{{ icono(c.nombre) }}</span>{{ c.nombre }}
+      </a>
+    }
+  </div>
+</section>
+
+<section class="contenedor seccion">
+  <div class="seccion__cabecera"><h2>🔥 Ofertas de la semana</h2><a routerLink="/productos" [queryParams]="{ ofertas: true }">Ver todas →</a></div>
+  @if (ofertas(); as lista) {
+    <div class="rejilla-productos">
+      @for (p of lista.slice(0, 8); track p.id) { <app-producto-card [producto]="p" /> }
+      @empty { <p class="texto-suave">Pronto tendremos nuevas ofertas.</p> }
+    </div>
+  } @else {
+    <p class="cargando">Cargando ofertas…</p>
+  }
+</section>
+
+<section class="contenedor promo">
+  <div>
+    <h2>¿Primera vez comprando en línea?</h2>
+    <p>Crea tu cuenta gratis, arma tu carrito y te avisamos cuando tu pedido esté listo.</p>
+  </div>
+  <a routerLink="/registro" class="btn btn--blanco btn--grande">Crear mi cuenta</a>
+</section>
+
+<section class="contenedor seccion">
+  <div class="seccion__cabecera"><h2>⭐ Los más vendidos</h2><a routerLink="/productos">Ver todo →</a></div>
+  @if (masVendidos(); as lista) {
+    <div class="rejilla-productos">
+      @for (p of lista; track p.id) { <app-producto-card [producto]="p" /> }
+    </div>
+  } @else {
+    <p class="cargando">Cargando…</p>
+  }
+</section>

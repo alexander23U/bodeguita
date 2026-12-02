@@ -1,0 +1,21 @@
+.contenedor { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.migas { font-size: 13px; color: var(--texto-suave); padding: 18px 0; }
+.migas a { color: var(--texto-suave); text-decoration: none; }
+.ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.ficha__foto { position: relative; display: grid; place-items: center; background: #fafaf9; border: 1px solid var(--borde); border-radius: 20px; padding: 30px; }
+.ficha__oferta { position: absolute; top: 16px; left: 16px; background: var(--rojo); color: #fff; font-weight: 800; padding: 5px 12px; border-radius: 999px; z-index: 1; }
+.ficha__categoria { color: var(--texto-suave); font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+.ficha__info h1 { font-size: 30px; letter-spacing: -.02em; margin: 6px 0 14px; }
+.ficha__precios { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ficha__precios strong { font-size: 34px; color: var(--primario-oscuro); }
+.ficha__precios s { color: var(--texto-suave); font-size: 18px; }
+.stock { font-weight: 600; color: var(--verde); }
+.stock--pocos { color: var(--rojo); }
+.compra { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0; }
+.cantidad { display: grid; grid-template-columns: 44px 50px 44px; align-items: center; border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+.cantidad button { height: 48px; border: 0; background: #fafaf9; font-size: 20px; cursor: pointer; }
+.cantidad span { text-align: center; font-weight: 800; font-size: 18px; }
+.garantias { list-style: none; padding: 16px; margin: 10px 0 0; background: #fafaf9; border-radius: 12px; display: grid; gap: 6px; font-size: 14px; }
+.relacionados { margin-top: 50px; }
+.relacionados h2 { font-size: 22px; }
+@media (max-width: 860px) { .ficha { grid-template-columns: 1fr; gap: 20px; } }

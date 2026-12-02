@@ -1,0 +1,101 @@
+<div class="pagina-cabecera">
+  <div>
+    <!-- Interpolación + pipe date -->
+    <h1>¡Hola, {{ auth.sesion()?.nombreCompleto }}! 👋</h1>
+    <p>Resumen de hoy, {{ hoy | date: "EEEE d 'de' MMMM" }}</p>
+  </div>
+  <a routerLink="/admin/venta" class="btn btn--primario">🛒 Nueva venta</a>
+</div>
+
+@if (resumen(); as r) {
+  <!-- Property binding hacia el componente hijo app-stat-card -->
+  <section class="rejilla rejilla--4">
+    <app-stat-card titulo="Vendido hoy" icono="💰" tono="verde" [valor]="r.totalVendidoHoy | soles"
+                   [detalle]="r.ventasHoy + ' comprobante(s) emitidos'" />
+    <a routerLink="/admin/pedidos" class="enlace-card" title="Ir a pedidos web">
+      <app-stat-card titulo="Pedidos web pendientes" icono="🛍️" [tono]="r.pedidosPendientes > 0 ? 'azul' : 'verde'"
+                     [valor]="r.pedidosPendientes" [detalle]="r.pedidosPendientes > 0 ? 'por atender → ver pedidos' : 'todo al día'" />
+    </a>
+    <app-stat-card titulo="Stock bajo" icono="⚠️" [tono]="r.productosStockBajo > 0 ? 'rojo' : 'verde'"
+                   [valor]="r.productosStockBajo" detalle="productos por reponer" />
+    <app-stat-card titulo="Clientes" icono="👥" tono="naranja" [valor]="r.clientes" />
+  </section>
+} @else {
+  <p class="cargando">Cargando indicadores…</p>
+}
+
+<section class="rejilla rejilla--2 bloques">
+  <article class="tarjeta">
+    <div class="cabecera-bloque">
+      <h2>⚠️ Productos por reponer</h2>
+      <a routerLink="/admin/productos">Ver todos</a>
+    </div>
+    <div class="tabla-contenedor">
+      <table>
+        <thead><tr><th>Producto</th><th class="num">Stock</th><th class="num">Mínimo</th></tr></thead>
+        <tbody>
+          @for (p of stockBajo(); track p.id) {
+            <!-- Directiva de atributo personalizada -->
+            <tr [appStockBajo]="p.stockBajo">
+              <td>{{ p.nombre }}<br /><small class="texto-suave">{{ p.categoriaNombre }}</small></td>
+              <td class="num"><span class="badge badge--mal">{{ p.stock }}</span></td>
+              <td class="num">{{ p.stockMinimo }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="vacio">✅ Todo el inventario está sobre el mínimo</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- Directiva estructural personalizada: solo el ADMIN ve este bloque -->
+  <article class="tarjeta top" *appSiRol="'ADMIN'">
+    <h2>🏆 Productos más vendidos</h2>
+    <ol>
+      @for (item of topProductos(); track item.productoId; let i = $index) {
+        <li>
+          <div style="flex: 1">
+            <strong>{{ i + 1 }}. {{ item.nombre }}</strong>
+            <div class="barra-progreso"><span [style.width.%]="porcentaje(item)"></span></div>
+          </div>
+          <div class="num">
+            <strong>{{ item.cantidadVendida }} und.</strong><br />
+            <small class="texto-suave">{{ item.totalVendido | soles }}</small>
+          </div>
+        </li>
+      } @empty {
+        <li class="texto-suave">Aún no hay ventas registradas.</li>
+      }
+    </ol>
+  </article>
+
+  <article class="tarjeta">
+    <div class="cabecera-bloque">
+      <h2>🧾 Últimas ventas</h2>
+      <a routerLink="/admin/ventas">Ver historial</a>
+    </div>
+    <div class="tabla-contenedor">
+      <table>
+        <thead><tr><th>Comprobante</th><th>Cliente</th><th class="num">Total</th></tr></thead>
+        <tbody>
+          @for (v of ultimasVentas(); track v.id) {
+            <tr>
+              <td>
+                <strong>{{ v.comprobante }}</strong><br />
+                <small class="texto-suave">{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+              </td>
+              <td>{{ v.clienteNombre }}</td>
+              <td class="num">
+                {{ v.total | soles }}
+                @if (v.estado === 'ANULADA') { <br /><span class="badge badge--mal">ANULADA</span> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="3" class="vacio">Sin ventas todavía</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

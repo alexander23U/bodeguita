@@ -1,0 +1,58 @@
+<div class="login">
+  <section class="presentacion">
+    <span class="logo">🔑</span>
+    <h1>Recuperar contraseña</h1>
+    <p>Le enviaremos un código de 6 dígitos al correo registrado en su perfil.</p>
+    <ul>
+      <li>1️⃣ Ingrese su correo</li>
+      <li>2️⃣ Revise su bandeja (o spam) y copie el código</li>
+      <li>3️⃣ Cree una nueva contraseña</li>
+    </ul>
+  </section>
+
+  <section class="tarjeta formulario">
+    @if (paso() === 1) {
+      <h2>¿Olvidó su contraseña?</h2>
+      <p class="texto-suave">Ingrese el correo asociado a su usuario.</p>
+      @if (error()) { <p class="alerta alerta--error">{{ error() }}</p> }
+      <form class="form" [formGroup]="formCorreo" (ngSubmit)="enviarCodigo()">
+        <div class="campo">
+          <label for="email">Correo</label>
+          <input id="email" type="email" formControlName="email" placeholder="usuario@gmail.com" autocomplete="email" />
+          @if (formCorreo.controls.email.touched && formCorreo.controls.email.invalid) {
+            <p class="error">Ingrese un correo válido</p>
+          }
+        </div>
+        <button type="submit" class="btn btn--primario btn--bloque" [disabled]="cargando()">
+          {{ cargando() ? 'Enviando…' : 'Enviar código' }}
+        </button>
+      </form>
+    } @else {
+      <h2>Ingrese el código</h2>
+      <p class="alerta alerta--info">{{ mensaje() }}</p>
+      @if (error()) { <p class="alerta alerta--error">{{ error() }}</p> }
+      <form class="form" [formGroup]="formCodigo" (ngSubmit)="restablecer()">
+        <div class="campo">
+          <label for="codigo">Código de 6 dígitos</label>
+          <input id="codigo" formControlName="codigo" inputmode="numeric" maxlength="6" placeholder="123456"
+                 style="letter-spacing: .4em; font-size: 20px; text-align: center" autocomplete="one-time-code" />
+          @if (formCodigo.controls.codigo.touched && formCodigo.controls.codigo.invalid) {
+            <p class="error">El código tiene 6 dígitos</p>
+          }
+        </div>
+        <div class="campo">
+          <label for="nueva">Nueva contraseña</label>
+          <input id="nueva" type="password" formControlName="passwordNueva" autocomplete="new-password" />
+          @if (formCodigo.controls.passwordNueva.touched && formCodigo.controls.passwordNueva.invalid) {
+            <p class="error">Mínimo 6 caracteres</p>
+          }
+        </div>
+        <button type="submit" class="btn btn--primario btn--bloque" [disabled]="cargando()">
+          {{ cargando() ? 'Guardando…' : 'Cambiar contraseña' }}
+        </button>
+        <button type="button" class="btn btn--secundario btn--bloque" (click)="paso.set(1)">Reenviar código</button>
+      </form>
+    }
+    <p style="margin: 18px 0 0; text-align: center"><a routerLink="/login">← Volver al inicio de sesión</a></p>
+  </section>
+</div>

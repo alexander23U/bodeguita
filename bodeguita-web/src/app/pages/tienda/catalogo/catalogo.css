@@ -1,0 +1,23 @@
+.contenedor { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.migas { font-size: 13px; color: var(--texto-suave); padding: 18px 0; }
+.migas a { color: var(--texto-suave); text-decoration: none; }
+.catalogo { display: grid; grid-template-columns: 230px 1fr; gap: 28px; align-items: start; }
+.filtros { position: sticky; top: 150px; display: grid; gap: 4px; }
+.filtros h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-suave); margin: 14px 0 6px; }
+.filtros h3:first-child { margin-top: 0; }
+.filtros button { text-align: left; border: 0; background: transparent; padding: 8px 12px; border-radius: 10px; font: inherit; cursor: pointer; color: var(--texto); }
+.filtros button:hover { background: #fafaf9; }
+.filtros button.activo { background: var(--primario-suave); color: var(--primario-oscuro); font-weight: 700; }
+.filtros .limpiar { color: var(--rojo); margin-top: 10px; }
+.encabezado { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.encabezado h1 { font-size: 26px; letter-spacing: -.02em; }
+.encabezado p { margin: 4px 0 0; }
+.orden { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.orden select { min-width: 220px; }
+.sin-resultados { grid-column: 1 / -1; display: grid; justify-items: center; gap: 10px; padding: 50px 0; color: var(--texto-suave); }
+.sin-resultados span { font-size: 50px; }
+@media (max-width: 860px) {
+  .catalogo { grid-template-columns: 1fr; }
+  .filtros { position: static; display: flex; flex-wrap: wrap; gap: 6px; }
+  .filtros h3 { flex-basis: 100%; margin: 6px 0 0; }
+}

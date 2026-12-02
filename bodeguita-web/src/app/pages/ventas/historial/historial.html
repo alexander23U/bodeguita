@@ -1,0 +1,80 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>🧾 Historial de ventas</h1>
+    <p>{{ ventas().length }} comprobantes · Total vendido: <strong>{{ totalPeriodo() | soles }}</strong>
+      @if (anuladas()) { · {{ anuladas() }} anulada(s) }</p>
+  </div>
+</div>
+
+<form class="barra" (ngSubmit)="filtrar()">
+  <label class="campo">Desde <input class="control" type="date" name="desde" [(ngModel)]="desde" /></label>
+  <label class="campo">Hasta <input class="control" type="date" name="hasta" [(ngModel)]="hasta" /></label>
+  <button type="submit" class="btn btn--primario" style="align-self: end">Filtrar</button>
+  <button type="button" class="btn btn--secundario" style="align-self: end" (click)="verTodas()">Ver todas</button>
+</form>
+
+@if (cargando()) {
+  <p class="cargando">Cargando ventas…</p>
+} @else {
+  <div class="tabla-contenedor">
+    <table>
+      <thead>
+        <tr><th>Comprobante</th><th>Fecha</th><th>Cliente</th><th>Vendedor</th><th class="num">Total</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (v of ventas(); track v.id) {
+          <tr class="fila" [class.anulada]="v.estado === 'ANULADA'" (click)="alternar(v)">
+            <td>
+              <span class="badge badge--gris">{{ v.tipoComprobante }}</span>
+              <strong style="white-space: nowrap"> {{ v.comprobante }}</strong>
+            </td>
+            <td>{{ v.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
+            <td>{{ v.clienteNombre }}</td>
+            <td>{{ v.vendedor }}</td>
+            <td class="num"><strong>{{ v.total | soles }}</strong></td>
+            <td>
+              <span class="badge" [class.badge--ok]="v.estado === 'REGISTRADA'" [class.badge--mal]="v.estado === 'ANULADA'">
+                {{ v.estado }}
+              </span>
+            </td>
+            <td>
+              <div class="acciones">
+                @if (v.estado === 'REGISTRADA') {
+                  <button *appSiRol="'ADMIN'" type="button" class="btn btn--peligro btn--chico" (click)="anular(v, $event)">Anular</button>
+                }
+                <span class="texto-suave">{{ expandida() === v.id ? '▲' : '▼' }}</span>
+              </div>
+            </td>
+          </tr>
+          @if (expandida() === v.id) {
+            <tr class="detalle">
+              <td colspan="7">
+                <table>
+                  <thead><tr><th>Código</th><th>Producto</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Subtotal</th></tr></thead>
+                  <tbody>
+                    @for (d of v.detalles; track d.productoId) {
+                      <tr>
+                        <td><code>{{ d.productoCodigo }}</code></td>
+                        <td>{{ d.productoNombre }}</td>
+                        <td class="num">{{ d.cantidad }}</td>
+                        <td class="num">{{ d.precioUnitario | soles }}</td>
+                        <td class="num">{{ d.subtotal | soles }}</td>
+                      </tr>
+                    }
+                    <tr>
+                      <td colspan="5" class="num">
+                        Op. gravada {{ v.subtotal | soles }} · IGV {{ v.igv | soles }} · <strong>Total {{ v.total | soles }}</strong>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+          }
+        } @empty {
+          <tr><td colspan="7" class="vacio">No hay ventas en el periodo seleccionado</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

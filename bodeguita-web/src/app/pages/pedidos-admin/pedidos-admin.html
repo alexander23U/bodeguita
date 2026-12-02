@@ -1,0 +1,106 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>🛍️ Pedidos web</h1>
+    <p>Pedidos hechos por los clientes en la tienda en línea · se actualiza cada 30 s</p>
+  </div>
+  <button type="button" class="btn btn--secundario" (click)="cargar()">↻ Actualizar</button>
+</div>
+
+<div class="pestanas" role="tablist">
+  @for (t of pestanas; track t.texto) {
+    <button type="button" role="tab" [class.activa]="filtro() === t.estado" (click)="filtro.set(t.estado)">
+      {{ t.texto }} <span>{{ cantidad(t.estado) }}</span>
+    </button>
+  }
+</div>
+
+@if (cargando()) {
+  <p class="cargando">Cargando pedidos…</p>
+} @else {
+  <div class="bandeja">
+    <div class="lista">
+      @for (p of lista(); track p.id) {
+        <button type="button" class="item" [class.activo]="seleccionado()?.id === p.id" (click)="seleccionado.set(p)">
+          <div class="item__fila">
+            <strong>{{ p.codigo }}</strong>
+            <span class="estado estado--{{ p.estado.toLowerCase() }}">{{ p.estado }}</span>
+          </div>
+          <span>{{ p.clienteNombre }}</span>
+          <div class="item__fila texto-suave">
+            <span>{{ p.tipoEntrega === 'DELIVERY' ? '🚚 Delivery' : '🏬 Recojo' }} · {{ p.metodoPago === 'YAPE' ? '📱 Yape' : '💵 Efectivo' }}</span>
+            <strong class="item__total">{{ p.total | soles }}</strong>
+          </div>
+          <small class="texto-suave">{{ p.fecha | date: 'dd/MM HH:mm' }}</small>
+        </button>
+      } @empty {
+        <p class="vacio">No hay pedidos en este estado.</p>
+      }
+    </div>
+
+    <section class="tarjeta detalle">
+      @if (seleccionado(); as p) {
+        <header class="detalle__cabecera">
+          <div>
+            <h2>{{ p.codigo }}</h2>
+            <span class="texto-suave">{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <span class="estado estado--{{ p.estado.toLowerCase() }}">{{ p.estado }}</span>
+        </header>
+
+        <div class="detalle__datos">
+          <div><h3>Cliente</h3><p>{{ p.clienteNombre }}<br /><span class="texto-suave">Doc. {{ p.clienteDocumento }} · 📞 {{ p.telefonoContacto }}</span></p></div>
+          <div><h3>Entrega</h3>
+            <p>@if (p.tipoEntrega === 'DELIVERY') { 🚚 {{ p.direccionEntrega }} @if (p.referencia) { <br /><span class="texto-suave">Ref.: {{ p.referencia }}</span> } }
+               @else { 🏬 Recojo en tienda }</p></div>
+          <div><h3>Pago</h3>
+            <p>@if (p.metodoPago === 'YAPE') { 📱 Yape · <strong>op. {{ p.numeroOperacion }}</strong><br /><span class="texto-suave">Verifica la operación antes de confirmar</span> }
+               @else { 💵 Contra entrega (efectivo) }</p></div>
+          @if (p.notas) { <div><h3>Notas</h3><p>{{ p.notas }}</p></div> }
+        </div>
+
+        <table class="tabla-mini">
+          <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Subtotal</th></tr></thead>
+          <tbody>
+            @for (d of p.detalles; track d.productoId) {
+              <tr><td>{{ d.productoNombre }}</td><td class="num">{{ d.cantidad }}</td><td class="num">{{ d.precioUnitario | soles }}</td><td class="num">{{ d.subtotal | soles }}</td></tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr><td colspan="3">Envío</td><td class="num">{{ p.costoEnvio | soles }}</td></tr>
+            <tr class="total"><td colspan="3">Total</td><td class="num">{{ p.total | soles }}</td></tr>
+          </tfoot>
+        </table>
+
+        @if (p.comprobante) { <p class="alerta alerta--info">🧾 Comprobante emitido: <strong>{{ p.comprobante }}</strong></p> }
+        @if (p.estado === 'CANCELADO') { <p class="alerta alerta--error">Cancelado: {{ p.motivoCancelacion }}</p> }
+
+        <div class="acciones-pedido">
+          @if (siguiente(p); as a) {
+            <button type="button" class="btn {{ a.clase }}" [disabled]="procesando()" (click)="avanzar(p, a)">{{ a.texto }}</button>
+          }
+          @if (p.estado !== 'ENTREGADO' && p.estado !== 'CANCELADO') {
+            <button type="button" class="btn btn--peligro" [disabled]="procesando()" (click)="abrirCancelar(p)">Cancelar pedido</button>
+          }
+        </div>
+      } @else {
+        <div class="vacio"><span>👈</span><p>Selecciona un pedido para ver el detalle.</p></div>
+      }
+    </section>
+  </div>
+}
+
+@if (cancelando(); as p) {
+  <app-modal [titulo]="'Cancelar ' + p.codigo" [ancho]="440" (cerrar)="cancelando.set(null)">
+    <div class="form">
+      <p>El stock reservado se devolverá al inventario.</p>
+      <div class="campo">
+        <label for="motivo">Motivo (lo verá el cliente) *</label>
+        <input id="motivo" name="motivo" [(ngModel)]="motivo" placeholder="Ej. No se pudo verificar el pago" maxlength="200" />
+      </div>
+      <div class="form-acciones">
+        <button type="button" class="btn btn--secundario" (click)="cancelando.set(null)">Volver</button>
+        <button type="button" class="btn btn--peligro" [disabled]="!motivo.trim() || procesando()" (click)="confirmarCancelar()">Cancelar pedido</button>
+      </div>
+    </div>
+  </app-modal>
+}

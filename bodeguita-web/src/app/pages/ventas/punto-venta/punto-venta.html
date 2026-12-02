@@ -1,0 +1,131 @@
+<div class="pagina-cabecera">
+  <div>
+    <h1>🛒 Punto de venta</h1>
+    <p>Seleccione productos, identifique al cliente y elija el comprobante.</p>
+  </div>
+</div>
+
+<div class="pos">
+  <!-- ===================== Catálogo ===================== -->
+  <section class="tarjeta catalogo">
+    <input class="control" type="search" placeholder="🔎 Buscar producto por nombre o código…"
+           [value]="filtro()" (input)="filtro.set($any($event.target).value)" />
+
+    <div class="productos">
+      @for (p of productosFiltrados(); track p.id) {
+        <button type="button" class="producto" [disabled]="p.stock === 0" (click)="agregar(p)"
+                [class.producto--alerta]="p.stockBajo">
+          <app-producto-imagen class="producto__foto" [url]="p.imagenUrl" [categoria]="p.categoriaNombre" [alt]="p.nombre" [tamanio]="64" />
+          <span class="producto__codigo">{{ p.codigo }}</span>
+          <strong>{{ p.nombre }}</strong>
+          <span class="producto__precio">{{ p.precioFinal | soles }}@if (p.descuento > 0) { <small class="oferta-pv">-{{ p.descuento }}%</small> }</span>
+          <span class="producto__stock">
+            {{ p.stock === 0 ? 'Agotado' : 'Stock: ' + p.stock }}
+            @if (cantidadEnCarrito(p) > 0) { · <b>{{ cantidadEnCarrito(p) }} en carrito</b> }
+          </span>
+        </button>
+      } @empty {
+        <p class="texto-suave">No hay productos que coincidan.</p>
+      }
+    </div>
+  </section>
+
+  <!-- ===================== Comprobante ===================== -->
+  <section class="tarjeta resumen">
+    <h2>Comprobante</h2>
+
+    <div class="tipos">
+      @for (t of tipos; track t.valor) {
+        <button type="button" class="tipo" [class.tipo--activo]="tipo() === t.valor" (click)="tipo.set(t.valor)">
+          <strong>{{ t.texto }}</strong><small>{{ t.ayuda }}</small>
+        </button>
+      }
+    </div>
+
+    <div class="cliente">
+      @if (cliente(); as c) {
+        <div class="cliente__elegido">
+          <div>
+            <span class="badge" [class.badge--admin]="c.tipoDocumento === 'RUC'">{{ c.tipoDocumento }} {{ c.numeroDocumento }}</span>
+            <strong>{{ c.nombreCompleto }}</strong>
+          </div>
+          <button type="button" class="btn btn--secundario btn--chico" (click)="quitarCliente()">Cambiar</button>
+        </div>
+      } @else {
+        <div class="cliente__buscar">
+          <input class="control" placeholder="DNI o RUC del cliente (opcional)" maxlength="11"
+                 [(ngModel)]="documento" (keyup.enter)="buscarCliente()" />
+          <button type="button" class="btn btn--secundario" (click)="buscarCliente()">Buscar</button>
+        </div>
+      }
+    </div>
+
+    <ul class="carrito">
+      @for (item of carrito(); track item.producto.id) {
+        <li>
+          <div class="carrito__info">
+            <strong>{{ item.producto.nombre }}</strong>
+            <small class="texto-suave">{{ item.producto.precioFinal | soles }} c/u</small>
+          </div>
+          <div class="cantidad">
+            <button type="button" (click)="cambiarCantidad(item, -1)" aria-label="Quitar uno">−</button>
+            <span>{{ item.cantidad }}</span>
+            <button type="button" (click)="cambiarCantidad(item, 1)" aria-label="Agregar uno">+</button>
+          </div>
+          <span class="num carrito__subtotal">{{ item.producto.precioFinal * item.cantidad | soles }}</span>
+          <button type="button" class="quitar" (click)="quitar(item)" aria-label="Quitar">✕</button>
+        </li>
+      } @empty {
+        <li class="vacio">El carrito está vacío. Toque un producto para agregarlo.</li>
+      }
+    </ul>
+
+    <dl class="totales">
+      <div><dt>Op. gravada</dt><dd>{{ subtotal() | soles }}</dd></div>
+      <div><dt>IGV (18%)</dt><dd>{{ igv() | soles }}</dd></div>
+      <div class="totales__total"><dt>Total ({{ unidades() }} und.)</dt><dd>{{ total() | soles }}</dd></div>
+    </dl>
+
+    @if (advertencia() && carrito().length) {
+      <p class="alerta alerta--aviso">⚠️ {{ advertencia() }}</p>
+    }
+
+    <div class="botones">
+      <button type="button" class="btn btn--secundario" (click)="limpiar()" [disabled]="!carrito().length">Vaciar</button>
+      <button type="button" class="btn btn--primario btn--cobrar" (click)="cobrar()"
+              [disabled]="!carrito().length || !!advertencia() || procesando()">
+        {{ procesando() ? 'Registrando…' : 'Cobrar ' + (total() | soles) }}
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Registrar cliente nuevo: reutiliza el componente hijo ClienteForm -->
+@if (registrarCliente()) {
+  <app-modal titulo="Cliente no registrado: registrar" [ancho]="620" (cerrar)="registrarCliente.set(false)">
+    <app-cliente-form [documentoInicial]="documento" (guardado)="alRegistrarCliente($event)" (cancelado)="registrarCliente.set(false)" />
+  </app-modal>
+}
+
+<!-- Comprobante emitido -->
+@if (ventaRegistrada(); as v) {
+  <app-modal titulo="✅ Venta registrada" [ancho]="460" (cerrar)="ventaRegistrada.set(null)">
+    <div class="ticket">
+      <p class="ticket__negocio">MI BODEGUITA<br /><small>Cajamarca – Perú</small></p>
+      <p class="ticket__comprobante">{{ v.tipoComprobante }} {{ v.comprobante }}</p>
+      <p><small>Cliente: {{ v.clienteNombre }}{{ v.clienteDocumento ? ' · ' + v.clienteDocumento : '' }}</small><br />
+         <small>Atendido por: {{ v.vendedor }}</small></p>
+      <table>
+        @for (d of v.detalles; track d.productoId) {
+          <tr><td>{{ d.cantidad }} × {{ d.productoNombre }}</td><td class="num">{{ d.subtotal | soles }}</td></tr>
+        }
+      </table>
+      <p class="num"><small>Op. gravada {{ v.subtotal | soles }} · IGV {{ v.igv | soles }}</small></p>
+      <p class="ticket__total">TOTAL {{ v.total | soles }}</p>
+    </div>
+    <div class="form-acciones">
+      <a routerLink="/admin/ventas" class="btn btn--secundario">Ver historial</a>
+      <button type="button" class="btn btn--primario" (click)="ventaRegistrada.set(null)">Nueva venta</button>
+    </div>
+  </app-modal>
+}
