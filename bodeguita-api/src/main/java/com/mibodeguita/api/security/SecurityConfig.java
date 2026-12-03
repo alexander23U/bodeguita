@@ -66,6 +66,8 @@ public class SecurityConfig {
                             "/api/auth/recuperar", "/api/auth/restablecer").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/tienda/**", "/uploads/**").permitAll()
                     .requestMatchers("/error").permitAll()
+                    // ---------- Documentacion Swagger ----------
+                    .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                     // ---------- Cliente de la tienda en línea ----------
                     .requestMatchers("/api/mi-cuenta/**").hasRole("CLIENTE")
                     .requestMatchers(HttpMethod.POST, "/api/pedidos").hasRole("CLIENTE")

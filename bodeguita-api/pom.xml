@@ -66,6 +66,12 @@
 			<version>${jjwt.version}</version>
 			<scope>runtime</scope>
 		</dependency>
+		<!-- Documentacion de la API: Swagger UI (OpenAPI) -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.0.0</version>
+		</dependency>
 		<!-- Base de datos MySQL -->
 		<dependency>
 			<groupId>com.mysql</groupId>
